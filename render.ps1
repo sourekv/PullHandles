@@ -7,10 +7,15 @@ $openscad = 'C:\Program Files\OpenSCAD\openscad.com'
 $out = Join-Path $PSScriptRoot 'output'
 New-Item -ItemType Directory -Force $out | Out-Null
 
+# spacing = distance between the screws, gap = room between door and grip,
+# pitch = finger groove spacing
+$sizes = @{ spacing = 80; gap = 23; pitch = 18 }, @{ spacing = 105; gap = 27; pitch = 18 }, @{ spacing = 130; gap = 31; pitch = 21 }
+
 foreach ($d in $Screw) {
-    foreach ($spacing in 80, 105, 130) {
+    foreach ($size in $sizes) {
+        $spacing = $size.spacing
         $stl = Join-Path $out ("pull_handle_{0}_screw{1}.stl" -f ($spacing + 20), $d)
-        & $openscad -o $stl -D "spacing=$spacing" -D "screw_d=$d" (Join-Path $PSScriptRoot 'pull_handle.scad')
+        & $openscad -o $stl -D "spacing=$spacing" -D "gap=$($size.gap)" -D "groove_pitch=$($size.pitch)" -D "screw_d=$d" (Join-Path $PSScriptRoot 'pull_handle.scad')
         if ($LASTEXITCODE -ne 0) { throw "OpenSCAD failed for spacing $spacing, screw $d" }
     }
 }

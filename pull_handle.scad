@@ -9,15 +9,14 @@ use <OpenscadPrintLib/holes/bridged_hole.scad>
 
 /* [Size] */
 spacing = 105;      // distance between the screw axes (80 / 105 / 130 = 100 / 125 / 150 long)
-height  = 36;       // from the panel to the front face
+gap     = 27;       // from the panel to the grip (23 / 27 / 31 for 100 / 125 / 150 long)
 width   = 16;
 grip    = 13;       // thickness of the grip bar
 foot    = 20;       // length of each foot on the panel
 
 /* [Finger grooves] */
 grooves      = true;
-groove_pitch = 18;
-groove_width = 17;
+groove_pitch = 18;  // finger spacing (18 / 18 / 21 for 100 / 125 / 150 long)
 groove_depth = 3;
 
 /* [Countersunk wood screws, inserted from the front] */
@@ -29,18 +28,21 @@ fillet  = 3;        // radius of the rounded edges
 layer_h = 0.2;      // slicer layer height
 
 /* [Hidden] */
-shoulder = 11;      // height of the outer upright end before the 45 degree slope
+slope   = 25;       // rise of the outer 45 degree slope; the upright end below it grows with gap
 max_run = 11;       // 45 degree corner between leg and grip ...
 min_run = 7;        // ... shortened down to this to fit one more finger groove
 e = 0.01;
+groove_width = groove_pitch - 1;                    // leaves a small ridge between fingers
 below = fillet + 1; // feet are drawn past the panel and cut off flat there
 $fn = 64;
 
 hole_d = screw_d + 0.5;                             // clearance hole
 head_d = screw_d * 2 + 0.6;                         // head is 2 x screw_d, plus play
 length = spacing + foot;
+height = gap + grip;                                // from the panel to the front face
+shoulder = height - slope;                          // keeps the corners equally thick
 half = length / 2;
-under = height - grip;                              // grip underside
+under = gap;                                        // grip underside
 clear = length - 2 * foot;                          // room between the feet
 // as many grooves as fit (up to 4), then as long a corner as they allow
 count = grooves ? max(0, min(4, floor((clear - 2 * min_run - groove_width) / groove_pitch) + 1)) : 0;
@@ -48,7 +50,8 @@ inner_run = count > 0 ? min(max_run, (clear - (count - 1) * groove_pitch - groov
 flat = clear - 2 * inner_run;                       // straight part of the underside
 
 assert(flat > 0, "spacing is too short for these feet");
-assert(under > inner_run, "height is too small for this grip thickness");
+assert(under > inner_run, "gap is too small");
+assert(shoulder > 0, "gap is too small for the outer slope");
 
 module profile() {
     difference() {

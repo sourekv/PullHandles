@@ -10,13 +10,14 @@ printing.
 Files are `output/pull_handle_<length>_screw<diameter>.stl`, rendered for 3.5 mm
 wood screws (head 7 mm). Other sizes (4 or 5 mm): `.\render.ps1 -Screw 4,5`.
 
-| Length | Screw spacing |
-|---|---|
-| 100 mm | 80 mm |
-| 125 mm | 105 mm |
-| 150 mm | 130 mm |
+| Length | Screw spacing | Gap from the door | Depth | Finger grooves |
+|---|---|---|---|---|
+| 100 mm | 80 mm | 23 mm | 36 mm | 2, 18 mm apart |
+| 125 mm | 105 mm | 27 mm | 40 mm | 4, 18 mm apart |
+| 150 mm | 130 mm | 31 mm | 44 mm | 4, 21 mm apart |
 
-All are 36 mm deep and 16 mm wide.
+All are 16 mm wide. Longer handles stand further from the door to suit a bigger
+hand (parameters `gap` and `groove_pitch`).
 
 - **Screws:** countersunk wood screws, inserted from the front and sunk into the
   handle. The screw goes about 10 mm through the handle, so for an 18 mm door
@@ -41,13 +42,14 @@ tisk.
 Soubory jsou `output/pull_handle_<délka>_screw<průměr>.stl`, vyrenderované pro
 vrut 3,5 mm (hlava 7 mm). Jiné průměry (4 nebo 5 mm): `.\render.ps1 -Screw 4,5`.
 
-| Délka | Rozteč vrutů |
-|---|---|
-| 100 mm | 80 mm |
-| 125 mm | 105 mm |
-| 150 mm | 130 mm |
+| Délka | Rozteč vrutů | Odstup od dvířek | Hloubka | Prohlubně pro prsty |
+|---|---|---|---|---|
+| 100 mm | 80 mm | 23 mm | 36 mm | 2, po 18 mm |
+| 125 mm | 105 mm | 27 mm | 40 mm | 4, po 18 mm |
+| 150 mm | 130 mm | 31 mm | 44 mm | 4, po 21 mm |
 
-Všechna mají hloubku 36 mm a šířku 16 mm.
+Všechna mají šířku 16 mm. Delší madla stojí dál od dvířek, na větší ruku
+(parametry `gap` a `groove_pitch`).
 
 - **Vruty:** zápustné, vkládají se zepředu a hlava je zapuštěná v madle. Madlem
   prochází asi 10 mm vrutu, takže na dvířka 18 mm patří vrut dlouhý 25 mm.
