@@ -1,0 +1,4 @@
+# downloaded third-party models (their licence does not allow redistribution)
+*.3mf
+
+.claude/settings.local.json
