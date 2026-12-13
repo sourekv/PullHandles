@@ -1,13 +1,18 @@
-# Renders the STL files (100, 125 and 150 mm handles) into output\.
+# Renders the STL files (100, 125 and 150 mm handles) into output\, by default for
+# 3.5 mm wood screws (head 7 mm). Other sizes: .\render.ps1 -Screw 4,5
+# Takes about 5 minutes per screw size.
+param([string[]]$Screw = '3.5')
 $ErrorActionPreference = 'Stop'
 $openscad = 'C:\Program Files\OpenSCAD\openscad.com'
 $out = Join-Path $PSScriptRoot 'output'
 New-Item -ItemType Directory -Force $out | Out-Null
 
-foreach ($spacing in 80, 105, 130) {
-    $stl = Join-Path $out ("pull_handle_{0}.stl" -f ($spacing + 20))
-    & $openscad -o $stl -D "spacing=$spacing" (Join-Path $PSScriptRoot 'pull_handle.scad')
-    if ($LASTEXITCODE -ne 0) { throw "OpenSCAD failed for spacing $spacing" }
+foreach ($d in $Screw) {
+    foreach ($spacing in 80, 105, 130) {
+        $stl = Join-Path $out ("pull_handle_{0}_screw{1}.stl" -f ($spacing + 20), $d)
+        & $openscad -o $stl -D "spacing=$spacing" -D "screw_d=$d" (Join-Path $PSScriptRoot 'pull_handle.scad')
+        if ($LASTEXITCODE -ne 0) { throw "OpenSCAD failed for spacing $spacing, screw $d" }
+    }
 }
 
 $lib = Join-Path $PSScriptRoot '..\OpenscadPrintLib'

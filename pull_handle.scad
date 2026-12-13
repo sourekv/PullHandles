@@ -20,27 +20,32 @@ groove_pitch = 18;
 groove_width = 17;
 groove_depth = 3;
 
-/* [Screws, inserted from the front] */
-head   = "socket";  // [socket, countersunk]
-hole_d = 4.5;       // M4 clearance
-head_d = 8.2;       // M4 socket head 8.2, M4 countersunk 8.6
-seat   = 8;         // material left under the head
+/* [Countersunk wood screws, inserted from the front] */
+screw_d = 3.5;      // [3.5, 4, 5]
+seat    = 8;        // straight hole under the countersink
 
 /* [Print] */
-chamfer = 1.2;
+fillet  = 3;        // radius of the rounded edges
 layer_h = 0.2;      // slicer layer height
 
 /* [Hidden] */
 shoulder = 11;      // height of the outer upright end before the 45 degree slope
-inner_run = 11;     // 45 degree corner between leg and grip
+max_run = 11;       // 45 degree corner between leg and grip ...
+min_run = 7;        // ... shortened down to this to fit one more finger groove
 e = 0.01;
+below = fillet + 1; // feet are drawn past the panel and cut off flat there
 $fn = 64;
 
+hole_d = screw_d + 0.5;                             // clearance hole
+head_d = screw_d * 2 + 0.6;                         // head is 2 x screw_d, plus play
 length = spacing + foot;
 half = length / 2;
 under = height - grip;                              // grip underside
-flat = 2 * (half - foot - inner_run);               // straight part of the underside
-count = grooves ? floor(flat / groove_pitch) : 0;
+clear = length - 2 * foot;                          // room between the feet
+// as many grooves as fit (up to 4), then as long a corner as they allow
+count = grooves ? max(0, min(4, floor((clear - 2 * min_run - groove_width) / groove_pitch) + 1)) : 0;
+inner_run = count > 0 ? min(max_run, (clear - (count - 1) * groove_pitch - groove_width) / 2) : max_run;
+flat = clear - 2 * inner_run;                       // straight part of the underside
 
 assert(flat > 0, "spacing is too short for these feet");
 assert(under > inner_run, "height is too small for this grip thickness");
@@ -48,11 +53,11 @@ assert(under > inner_run, "height is too small for this grip thickness");
 module profile() {
     difference() {
         polygon([
-            [-half, 0], [-half, shoulder], [-half + height - shoulder, height],
-            [half - height + shoulder, height], [half, shoulder], [half, 0],
-            [half - foot, 0], [half - foot, under - inner_run],
+            [-half, -below], [-half, shoulder], [-half + height - shoulder, height],
+            [half - height + shoulder, height], [half, shoulder], [half, -below],
+            [half - foot, -below], [half - foot, under - inner_run],
             [half - foot - inner_run, under], [-half + foot + inner_run, under],
-            [-half + foot, under - inner_run], [-half + foot, 0]
+            [-half + foot, under - inner_run], [-half + foot, -below]
         ]);
         if (count > 0) {
             r = (pow(groove_width / 2, 2) + pow(groove_depth, 2)) / (2 * groove_depth);
@@ -66,31 +71,46 @@ module profile() {
     }
 }
 
-// all edges of both side faces chamfered 45 degrees (the outline is concave,
-// so a hull based extrude cannot be used)
+// all edges of both side faces rounded (the outline is concave, so the hull
+// based extrude of OpenscadPrintLib cannot be used); the faces on the panel
+// stay flat up to their edge
 module body() {
-    if (chamfer > 0)
+    intersection() {
+        rounded_body();
+        translate([-half - 1, 0, -1]) cube([length + 2, height + 1, width + 2]);
+    }
+}
+
+module rounded_body() {
+    if (fillet > 0)
         minkowski() {
-            translate([0, 0, chamfer])
-                linear_extrude(width - 2 * chamfer - e) offset(delta = -chamfer) profile();
-            bicone(chamfer);
+            translate([0, 0, fillet])
+                linear_extrude(width - 2 * fillet - e) offset(delta = -fillet) profile();
+            rounder(fillet);
         }
     else
         linear_extrude(width) profile();
 }
 
-module bicone(c) {
-    cylinder(r1 = c, r2 = 0, h = c, $fn = 8);
-    translate([0, 0, -c]) cylinder(r1 = 0, r2 = c, h = c, $fn = 8);
+// Ball of radius r whose lower part ends in its own 45 degree tangent: the bed
+// edge looks rounded and still prints without supports (same shape as the
+// "tangent" bottom of OpenscadPrintLib fillets).
+module rounder(r) {
+    c = r * (1 - cos(45));      // height of the straight part at the bed
+    rotate_extrude($fn = 32)
+        polygon(concat(
+            [[0, -r], [r - 2 * c, -r]],
+            [for (i = [0 : 12]) let(a = -45 + 135 * i / 12) [max(0, r * cos(a)), r * sin(a)]]
+        ));
 }
 
-// screw hole and head bore, horizontal in print: bridged roof toward +Z
+// screw hole, 90 degree countersink and a bore of the head diameter up to the
+// front; horizontal in print: bridged roof toward +Z
 module screw() {
+    cone = (head_d - hole_d) / 2;
     translate([0, -1, 0]) rotate([0, 0, 90])
         bridged_hole(d = hole_d, l = seat + 2, layer_h = layer_h, center = false);
-    cone = head == "countersunk" ? (head_d - hole_d) / 2 : 0;
-    if (cone > 0)
-        translate([0, seat, 0]) rotate([-90, 0, 0]) cylinder(d1 = hole_d, d2 = head_d, h = cone + e);
+    translate([0, seat, 0]) rotate([-90, 0, 0]) cylinder(d1 = hole_d, d2 = head_d + 0.04, h = cone + 0.02, $fn = 48);
     translate([0, seat + cone, 0]) rotate([0, 0, 90])
         bridged_hole(d = head_d, l = height, layer_h = layer_h, center = false);
 }
