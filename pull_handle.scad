@@ -94,13 +94,15 @@ module rounded_body() {
 
 // Ball of radius r whose lower part ends in its own 45 degree tangent: the bed
 // edge looks rounded and still prints without supports (same shape as the
-// "tangent" bottom of OpenscadPrintLib fillets).
+// "tangent" bottom of OpenscadPrintLib fillets). The upper part is its mirror
+// image, only for looks, so both sides of the handle match.
 module rounder(r) {
-    c = r * (1 - cos(45));      // height of the straight part at the bed
+    c = r * (1 - cos(45));      // height of the straight part
     rotate_extrude($fn = 32)
         polygon(concat(
             [[0, -r], [r - 2 * c, -r]],
-            [for (i = [0 : 12]) let(a = -45 + 135 * i / 12) [max(0, r * cos(a)), r * sin(a)]]
+            [for (i = [0 : 12]) let(a = -45 + 90 * i / 12) [r * cos(a), r * sin(a)]],
+            [[r - 2 * c, r], [0, r]]
         ));
 }
 
