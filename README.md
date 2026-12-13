@@ -21,7 +21,9 @@ hand (parameters `gap` and `groove_pitch`).
 
 - **Screws:** countersunk wood screws, inserted from the front and sunk into the
   handle. The screw goes about 10 mm through the handle, so for an 18 mm door
-  use a 25 mm screw.
+  use a 25 mm screw. For screws with a flat underside of the head set
+  `countersunk = false` (`.\render.ps1 -Flat`, files end in `_flat`); then
+  only 8 mm of the screw stays in the handle.
 - **Printing:** lying on its side, exactly as the STL is saved, no supports,
   4 walls recommended. The only overhangs are short bridges (about 3 mm at
   most) on top of the screw holes.
@@ -52,7 +54,10 @@ Všechna mají šířku 16 mm. Delší madla stojí dál od dvířek, na větš�
 (parametry `gap` a `groove_pitch`).
 
 - **Vruty:** zápustné, vkládají se zepředu a hlava je zapuštěná v madle. Madlem
-  prochází asi 10 mm vrutu, takže na dvířka 18 mm patří vrut dlouhý 25 mm.
+  prochází asi 10 mm vrutu, takže na dvířka 18 mm patří vrut dlouhý 25 mm. Pro
+  vruty s rovnou hlavou zespodu nastav `countersunk = false`
+  (`.\render.ps1 -Flat`, soubory končí na `_flat`); v madle pak zůstane
+  jen 8 mm vrutu.
 - **Tisk:** naležato na boku, přesně jak je STL uložené, bez podpěr, doporučené
   4 stěny. Jediné převisy jsou krátké mosty (nejvýš asi 3 mm) ve stropě děr pro
   šrouby.

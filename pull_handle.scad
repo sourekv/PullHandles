@@ -19,9 +19,10 @@ grooves      = true;
 groove_pitch = 18;  // finger spacing (18 / 18 / 21 for 100 / 125 / 150 long)
 groove_depth = 3;
 
-/* [Countersunk wood screws, inserted from the front] */
+/* [Wood screws, inserted from the front] */
 screw_d = 3.5;      // [3.5, 4, 5]
-seat    = 8;        // straight hole under the countersink
+countersunk = true; // false = flat seat under the screw head
+seat    = 8;        // straight hole under the head seat
 
 /* [Print] */
 fillet  = 3;        // radius of the rounded edges
@@ -109,13 +110,14 @@ module rounder(r) {
         ));
 }
 
-// screw hole, 90 degree countersink and a bore of the head diameter up to the
-// front; horizontal in print: bridged roof toward +Z
+// screw hole, head seat (90 degree countersink or flat) and a bore of the head
+// diameter up to the front; horizontal in print: bridged roof toward +Z
 module screw() {
-    cone = (head_d - hole_d) / 2;
+    cone = countersunk ? (head_d - hole_d) / 2 : 0;
     translate([0, -1, 0]) rotate([0, 0, 90])
         bridged_hole(d = hole_d, l = seat + 2, layer_h = layer_h, center = false);
-    translate([0, seat, 0]) rotate([-90, 0, 0]) cylinder(d1 = hole_d, d2 = head_d + 0.04, h = cone + 0.02, $fn = 48);
+    if (cone > 0)
+        translate([0, seat, 0]) rotate([-90, 0, 0]) cylinder(d1 = hole_d, d2 = head_d + 0.04, h = cone + 0.02, $fn = 48);
     translate([0, seat + cone, 0]) rotate([0, 0, 90])
         bridged_hole(d = head_d, l = height, layer_h = layer_h, center = false);
 }
