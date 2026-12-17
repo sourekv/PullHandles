@@ -72,7 +72,11 @@ repozitáře nejsou.
 
 ## License
 
-MIT, see `LICENSE`.
+CC BY-NC-SA 4.0 (Creative Commons Attribution-NonCommercial-ShareAlike), see
+`LICENSE`. Versions up to commit 9cf744e were released under the MIT License.
+
+CC BY-NC-SA 4.0 (Creative Commons Uveďte původ-Neužívejte komerčně-Zachovejte
+licenci), viz `LICENSE`. Verze do commitu 9cf744e vyšly pod licencí MIT.
 
 ## AI Disclosure
 
