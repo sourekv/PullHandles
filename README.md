@@ -70,6 +70,10 @@ Styl vychází z modelu „Classic Pull Handles With Finger Grips“ od BATTCAVE
 (MakerWorld). Geometrie je tady namodelovaná od začátku; původní soubory součástí
 repozitáře nejsou.
 
+## License
+
+MIT, see `LICENSE`.
+
 ## AI Disclosure
 
 This project was created with the help of Claude Code (Anthropic).
