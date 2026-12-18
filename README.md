@@ -2,6 +2,8 @@
 
 [English](#english) | [Česky](#česky)
 
+![Mounted handle / Namontované madlo](images/mounted.jpg)
+
 ## English
 
 Parametric pull handle with finger grooves, modelled in OpenSCAD for FDM
