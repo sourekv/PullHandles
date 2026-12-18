@@ -82,4 +82,6 @@ licenci), viz `LICENSE`. Verze do commitu 9cf744e vyšly pod licencí MIT.
 
 ## AI Disclosure
 
+Tento projekt vznikl s pomocí Claude Code (Anthropic).
+
 This project was created with the help of Claude Code (Anthropic).
